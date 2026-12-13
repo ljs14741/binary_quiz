@@ -30,6 +30,8 @@
     <th:block th:replace="~{fragments/head :: commonCss}"/>
     <th:block th:replace="~{fragments/head :: serviceCss}"/>
 
+    <script src="https://developers.kakao.com/sdk/js/kakao.min.js"></script>
+
     <th:block th:replace="~{fragments/head :: adsense}"/>
 
     <th:block th:replace="~{fragments/head :: ga}"/>
@@ -52,7 +54,7 @@
     <div class="icon-container">
     <a id="btnTwitter" class="link-icon twitter" href="javascript:shareTwitter();"></a>
     <a id="btnFacebook" class="link-icon facebook" href="javascript:shareFacebook();"></a>
-    <a id="btnKakao" class="link-icon kakao" href="javascript:shareKakao();"></a>
+    <a id="btnKakao" class="link-icon kakao" href="javascript:void(0);"></a>
     </div>
 </div>
 
@@ -95,35 +97,48 @@
         if (resultEl) resultEl.textContent = resultMessage;
     });
 
+    // 공유 문구에 내 점수·등급을 넣고, 링크는 친구가 바로 풀 수 있게 첫 화면으로
+    var QUIZ_URL = 'https://quiz.binaryworld.kr/';
+    var shareScore = /*[[${score}]]*/ 0;
+    var shareGrade = /*[[${grade}]]*/ '';
+    var shareText = '상식 테스트 10문제 중 ' + shareScore + '문제 맞힘! (' + shareGrade + ') 너도 해 봐';
+
     function shareTwitter() {
-        var sendText = "상식 테스트";
-        var sendUrl = "https://quiz.binaryworld.kr/quiz";
-        window.open("https://twitter.com/intent/tweet?text=" + sendText + "&url=" + sendUrl);
+        window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(shareText) + "&url=" + encodeURIComponent(QUIZ_URL));
     }
 
     function shareFacebook() {
-        var sendUrl = "https://quiz.binaryworld.kr/quiz";
-        window.open("http://www.facebook.com/sharer/sharer.php?u=" + sendUrl);
+        window.open("https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(QUIZ_URL));
     }
 
-    function shareKakao() {
-        Kakao.init('8b68c737be6b8e9a8007c61ee6f9b8da');
+    function setupKakaoShareButton() {
+        if (!window.Kakao) return;
+        if (!document.querySelector('#btnKakao')) return;
 
-        // 카카오링크 버튼 생성
+        if (!Kakao.isInitialized()) {
+            Kakao.init('8b68c737be6b8e9a8007c61ee6f9b8da');
+        }
+
         Kakao.Share.createDefaultButton({
             container: '#btnKakao',
             objectType: 'feed',
             content: {
-                title: '상식테스트',
-                description: '친구들과 경쟁해보세요~',
-                imageUrl: 'https://quiz.binaryworld.kr/quiz',
+                title: '상식 테스트 ' + shareScore + '/10 · ' + shareGrade,
+                description: '나는 10문제 중 ' + shareScore + '문제 맞힘. 너는 몇 개?',
+                imageUrl: 'https://quiz.binaryworld.kr/img/radish.png',
                 link: {
-                    mobileWebUrl: 'https://quiz.binaryworld.kr/quiz',
-                    webUrl: 'https://quiz.binaryworld.kr/quiz'
-                },
+                    mobileWebUrl: QUIZ_URL,
+                    webUrl: QUIZ_URL
+                }
             },
+            buttons: [{
+                title: '나도 풀어 보기',
+                link: { mobileWebUrl: QUIZ_URL, webUrl: QUIZ_URL }
+            }]
         });
     }
+
+    setupKakaoShareButton();
 
 </script>
 <script th:src="${bwCommon} + '/common/service.js'" src="https://binaryworld.kr/common/service.js" defer></script>
