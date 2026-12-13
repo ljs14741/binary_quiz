@@ -42,7 +42,6 @@ public class QuizController {
 
     @RequestMapping("/quizStart")
     public String showQuizStart(@RequestParam("category_code") String category_code, Model model) {
-        // 퀴즈 데이터를 Service를 통해 불러옴
         List<QuizDTO> quizList = quizService.getQuizByCategory(category_code);
 
         model.addAttribute("quizList", quizList);

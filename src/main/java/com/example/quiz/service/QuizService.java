@@ -31,13 +31,11 @@ public class QuizService {
         log.info("Retrieved quizzes size: " + quizzes.size());
 
 
-        // Quiz 엔티티와 관련된 QuizOptions를 함께 조회하여 QuizDTO로 변환
         return quizzes.stream()
                 .map(quiz -> {
-                    // QuizOptions에서 선택지를 추출하여 리스트로 변환
                     List<String> options = quiz.getQuizOptions()
                             .stream()
-                            .map(QuizOptions::getQuizOption) // QuizOptions에서 선택지 추출
+                            .map(QuizOptions::getQuizOption)
                             .collect(Collectors.toList());
 
                     return new QuizDTO(quiz.getQuestion(), options, quiz.getAnswerIndex());
