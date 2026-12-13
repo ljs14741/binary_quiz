@@ -1,4 +1,4 @@
-package com.example.quiz.common;
+package com.example.quiz.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
