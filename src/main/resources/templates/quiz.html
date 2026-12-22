@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>상식 테스트 | Binary World</title>
+    <title>상식 테스트 · 상식 퀴즈 17개 분야 무료 | Binary World</title>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="description" content="다양한 분야의 상식 문제로 당신의 지식을 테스트해보세요! 재미있고 유익한 상식 퀴즈를 무료로 제공합니다.">
-    <meta name="keywords" content="상식 테스트, 상식 퀴즈, 일반상식, 무료 퀴즈, 온라인 상식, 지식 테스트, 상식 레벨, 상식 게임">
+    <meta name="description" content="문학, 역사, 과학, IT 등 17개 분야의 상식 퀴즈 사이트입니다. 분야마다 10문제이고, 답을 고르면 정답과 해설이 바로 나옵니다. 가입 없이 무료입니다.">
     <meta name="robots" content="index, follow">
     <meta name="author" content="Binary World">
+    <link rel="canonical" href="https://quiz.binaryworld.kr/">
 
     <!-- Open Graph -->
     <meta property="og:type" content="website">
@@ -46,6 +46,7 @@
     <th:block th:replace="~{fragments/head :: commonCss}"/>
     <link rel="stylesheet" href="https://binaryworld.kr/common/guestbook.css">
     <th:block th:replace="~{fragments/head :: serviceCss}"/>
+    <link rel="stylesheet" th:href="@{/css/versus-card.css(v=1)}">
 
     <script src="https://developers.kakao.com/sdk/js/kakao.min.js"></script>
 
@@ -67,74 +68,50 @@
     </div>
     <p class="bw-svc-eyebrow">Quiz</p>
     <h1><span class="bw-svc-em">상식</span> 테스트</h1>
-    <p>문학·과학·IT까지, 분야를 고르고 바로 시작해보세요</p>
+    <p>17개 분야, 10문제씩. 답을 고르면 해설이 바로 나옵니다</p>
     <div class="icon-container">
-    <a id="btnTwitter" class="link-icon twitter" href="javascript:shareTwitter();"></a>
-    <a id="btnFacebook" class="link-icon facebook" href="javascript:shareFacebook();"></a>
-    <a id="btnKakao" class="link-icon kakao" href="javascript:void(0);"></a>
+    <a id="btnTwitter" aria-label="X 에 공유" class="link-icon twitter" href="javascript:shareTwitter();"></a>
+    <a id="btnFacebook" aria-label="페이스북에 공유" class="link-icon facebook" href="javascript:shareFacebook();"></a>
+    <a id="btnKakao" aria-label="카카오톡에 공유" class="link-icon kakao" href="javascript:void(0);"></a>
     </div>
 </div>
 
+<a class="versus-card" href="/versus">
+    <span class="versus-card-pair" aria-hidden="true">
+        <span><i>🧠</i>사람 뇌</span>
+        <span><i>🏀</i>농구공</span>
+    </span>
+    <span class="versus-card-text">
+        <span>
+            <strong>둘 중 뭐가 더 무거울까?</strong>
+            <small>둘 중 하나를 고르는 퀴즈. 세 번 틀리면 끝납니다</small>
+        </span>
+        <span class="versus-card-go">풀어 보기</span>
+    </span>
+</a>
 
 <div class="container-quiz">
-    <p>카테고리를 선택한 뒤 테스트 시작하기를 누르세요</p>
+    <h2>분야를 고르면 바로 시작합니다</h2>
 
-    <form id="quiz-form" action="/quizStart" method="get">
-        <div class="quiz-category">
-            <label class="category-card" onclick="selectCategory(this)">
-                <input type="radio" name="category_code" value="literature"><i aria-hidden="true">📚</i><span>문학상식</span>
-            </label>
-            <label class="category-card" onclick="selectCategory(this)">
-                <input type="radio" name="category_code" value="movie"><i aria-hidden="true">🎬</i><span>영화상식</span>
-            </label>
-            <label class="category-card" onclick="selectCategory(this)">
-                <input type="radio" name="category_code" value="economy"><i aria-hidden="true">💰</i><span>경제상식</span>
-            </label>
-            <label class="category-card" onclick="selectCategory(this)">
-                <input type="radio" name="category_code" value="geography"><i aria-hidden="true">🌍</i><span>세계지리상식</span>
-            </label>
-            <label class="category-card" onclick="selectCategory(this)">
-                <input type="radio" name="category_code" value="language"><i aria-hidden="true">🗣️</i><span>언어상식</span>
-            </label>
-            <label class="category-card" onclick="selectCategory(this)">
-                <input type="radio" name="category_code" value="music"><i aria-hidden="true">🎵</i><span>음악상식</span>
-            </label>
-            <label class="category-card" onclick="selectCategory(this)">
-                <input type="radio" name="category_code" value="environment"><i aria-hidden="true">🌱</i><span>환경상식</span>
-            </label>
-            <label class="category-card" onclick="selectCategory(this)">
-                <input type="radio" name="category_code" value="medical"><i aria-hidden="true">💊</i><span>의학상식</span>
-            </label>
-            <label class="category-card" onclick="selectCategory(this)">
-                <input type="radio" name="category_code" value="law"><i aria-hidden="true">⚖️</i><span>법률상식</span>
-            </label>
-            <label class="category-card" onclick="selectCategory(this)">
-                <input type="radio" name="category_code" value="cooking"><i aria-hidden="true">🍳</i><span>요리상식</span>
-            </label>
-            <label class="category-card" onclick="selectCategory(this)">
-                <input type="radio" name="category_code" value="psychology"><i aria-hidden="true">🧠</i><span>심리학상식</span>
-            </label>
-            <label class="category-card" onclick="selectCategory(this)">
-                <input type="radio" name="category_code" value="philosophy"><i aria-hidden="true">🤔</i><span>철학상식</span>
-            </label>
-            <label class="category-card" onclick="selectCategory(this)">
-                <input type="radio" name="category_code" value="it"><i aria-hidden="true">💻</i><span>IT상식</span>
-            </label>
-            <label class="category-card" onclick="selectCategory(this)">
-                <input type="radio" name="category_code" value="history"><i aria-hidden="true">🏛️</i><span>역사상식</span>
-            </label>
-            <label class="category-card" onclick="selectCategory(this)">
-                <input type="radio" name="category_code" value="general"><i aria-hidden="true">💡</i><span>일반상식</span>
-            </label>
-            <label class="category-card" onclick="selectCategory(this)">
-                <input type="radio" name="category_code" value="science"><i aria-hidden="true">🔬</i><span>과학상식</span>
-            </label>
-            <label class="category-card" onclick="selectCategory(this)">
-                <input type="radio" name="category_code" value="sports"><i aria-hidden="true">⚽</i><span>스포츠상식</span>
-            </label>
-        </div>
-        <button type="submit" class="button-quiz">테스트 시작하기</button>
-    </form>
+    <div class="quiz-category">
+        <a class="category-card" href="/quizStart?category_code=literature"><i aria-hidden="true">📚</i><span>문학상식</span></a>
+        <a class="category-card" href="/quizStart?category_code=movie"><i aria-hidden="true">🎬</i><span>영화상식</span></a>
+        <a class="category-card" href="/quizStart?category_code=economy"><i aria-hidden="true">💰</i><span>경제상식</span></a>
+        <a class="category-card" href="/quizStart?category_code=geography"><i aria-hidden="true">🌍</i><span>세계지리상식</span></a>
+        <a class="category-card" href="/quizStart?category_code=language"><i aria-hidden="true">🗣️</i><span>언어상식</span></a>
+        <a class="category-card" href="/quizStart?category_code=music"><i aria-hidden="true">🎵</i><span>음악상식</span></a>
+        <a class="category-card" href="/quizStart?category_code=environment"><i aria-hidden="true">🌱</i><span>환경상식</span></a>
+        <a class="category-card" href="/quizStart?category_code=medical"><i aria-hidden="true">💊</i><span>의학상식</span></a>
+        <a class="category-card" href="/quizStart?category_code=law"><i aria-hidden="true">⚖️</i><span>법률상식</span></a>
+        <a class="category-card" href="/quizStart?category_code=cooking"><i aria-hidden="true">🍳</i><span>요리상식</span></a>
+        <a class="category-card" href="/quizStart?category_code=psychology"><i aria-hidden="true">🧠</i><span>심리학상식</span></a>
+        <a class="category-card" href="/quizStart?category_code=philosophy"><i aria-hidden="true">🤔</i><span>철학상식</span></a>
+        <a class="category-card" href="/quizStart?category_code=it"><i aria-hidden="true">💻</i><span>IT상식</span></a>
+        <a class="category-card" href="/quizStart?category_code=history"><i aria-hidden="true">🏛️</i><span>역사상식</span></a>
+        <a class="category-card" href="/quizStart?category_code=general"><i aria-hidden="true">💡</i><span>일반상식</span></a>
+        <a class="category-card" href="/quizStart?category_code=science"><i aria-hidden="true">🔬</i><span>과학상식</span></a>
+        <a class="category-card" href="/quizStart?category_code=sports"><i aria-hidden="true">⚽</i><span>스포츠상식</span></a>
+    </div>
 </div>
 
 <div id="bw-guestbook" aria-label="방명록"></div>
@@ -157,16 +134,6 @@
 
 });
 
-    function selectCategory(label) {
-        // 모든 카테고리에서 'selected' 클래스를 제거
-        const categories = document.querySelectorAll('.category-card');
-        categories.forEach(category => {
-            category.classList.remove('selected');
-        });
-
-        // 클릭된 카테고리에 'selected' 클래스를 추가
-        label.classList.add('selected');
-    }
     function shareTwitter() {
         var sendText = "상식 테스트";
         var sendUrl = "https://quiz.binaryworld.kr";

@@ -1,16 +1,7 @@
 package com.example.quiz.dto;
 
-import lombok.*;
-
 import java.util.List;
 
-@Getter
-@Setter
-@ToString
-@NoArgsConstructor
-@AllArgsConstructor
-public class QuizDTO {
-    private String question;
-    private List<String> options;
-    private Integer answerIndex;
+/** 문제 하나. answerIndex 는 1부터 셈 */
+public record QuizDTO(String question, List<String> options, Integer answerIndex, String explanation) {
 }

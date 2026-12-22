@@ -7,7 +7,7 @@
 
     <meta name="description" content="상식 테스트 결과를 확인하고 당신의 점수를 친구들과 공유해보세요.">
     <meta name="keywords" content="상식 테스트 결과, 점수 공유, 상식 랭킹, 지식 평가">
-    <meta name="robots" content="index, follow">
+    <meta name="robots" content="noindex, follow">
     <meta name="author" content="Binary World">
 
     <!-- Open Graph -->
@@ -50,11 +50,11 @@
     </div>
     <p class="bw-svc-eyebrow">Result</p>
     <h1>상식 테스트 <span class="bw-svc-em">결과</span></h1>
-    <p>점수를 확인하고 다시 도전해보세요</p>
+    <p>내 점수를 확인해 보세요</p>
     <div class="icon-container">
-    <a id="btnTwitter" class="link-icon twitter" href="javascript:shareTwitter();"></a>
-    <a id="btnFacebook" class="link-icon facebook" href="javascript:shareFacebook();"></a>
-    <a id="btnKakao" class="link-icon kakao" href="javascript:void(0);"></a>
+    <a id="btnTwitter" aria-label="X 에 공유" class="link-icon twitter" href="javascript:shareTwitter();"></a>
+    <a id="btnFacebook" aria-label="페이스북에 공유" class="link-icon facebook" href="javascript:shareFacebook();"></a>
+    <a id="btnKakao" aria-label="카카오톡에 공유" class="link-icon kakao" href="javascript:void(0);"></a>
     </div>
 </div>
 
@@ -63,10 +63,15 @@
     <div class="bw-quiz-score" th:style="'--p:' + ${score * 10}" style="--p:0">
         <div><strong th:text="${score}">0</strong><span>/ 10문제</span></div>
     </div>
-    <h3 th:text="'총 10문제 중 ' + ${score} + '문제를 맞추셨습니다!'"></h3>
+    <h3 th:text="'10문제 중 ' + ${score} + '문제를 맞혔습니다'"></h3>
     <p class="bw-quiz-grade" th:text="${grade}"></p>
     <p th:text="${message}"></p>
-    <button onclick="window.location.href='/'" class="button-quiz" type="button">다시 시작하기</button>
+    <button onclick="window.location.href='/'" class="button-quiz" type="button">다른 분야 풀기</button>
+
+    <section id="wrong-section" class="bw-quiz-wrong" hidden>
+        <h2>틀린 문제 다시 보기</h2>
+        <ol id="wrong-list"></ol>
+    </section>
 </div>
 
 <footer id="global-footer" aria-label="Binary World 푸터"></footer>
@@ -84,17 +89,6 @@
             });
         }
 
-
-        // URL에서 점수 가져오기
-        var urlParams = new URLSearchParams(window.location.search);
-        var score = urlParams.get('score');
-
-        // 총 문제 수 및 결과 메시지 설정
-        var totalQuestions = 10;
-        var resultMessage = `총 ${totalQuestions}문제 중 ${score}문제를 맞추셨습니다!`;
-        // 예전 결과 문구 자리 (없으면 건너뜀)
-        var resultEl = document.getElementById("result-message");
-        if (resultEl) resultEl.textContent = resultMessage;
     });
 
     // 공유 문구에 내 점수·등급을 넣고, 링크는 친구가 바로 풀 수 있게 첫 화면으로
@@ -139,6 +133,33 @@
     }
 
     setupKakaoShareButton();
+
+    // 틀린 문제는 문제 풀기 화면이 같은 탭에 남겨 둔 것을 읽음. 공유 링크로 온 사람에게는 안 보임
+    function showWrongList() {
+        var wrongList = [];
+        try { wrongList = JSON.parse(sessionStorage.getItem('quizWrongList')) || []; } catch (e) { }
+        if (!wrongList.length || wrongList.length !== 10 - shareScore) return;
+
+        var listBox = document.getElementById('wrong-list');
+        wrongList.forEach(function(wrong) {
+            var item = document.createElement('li');
+            addLine(item, 'strong', wrong.question);
+            addLine(item, 'span', '내 답: ' + wrong.mine);
+            addLine(item, 'b', '정답: ' + wrong.answer);
+            addLine(item, 'p', wrong.explanation);
+            listBox.appendChild(item);
+        });
+        document.getElementById('wrong-section').hidden = false;
+    }
+
+    function addLine(item, tag, text) {
+        if (!text) return;
+        var line = document.createElement(tag);
+        line.textContent = text;
+        item.appendChild(line);
+    }
+
+    showWrongList();
 
 </script>
 <script th:src="${bwCommon} + '/common/service.js'" src="https://binaryworld.kr/common/service.js" defer></script>

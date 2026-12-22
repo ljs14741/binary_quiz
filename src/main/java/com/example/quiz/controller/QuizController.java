@@ -2,22 +2,19 @@ package com.example.quiz.controller;
 
 import org.springframework.web.servlet.view.RedirectView;
 import org.springframework.http.HttpStatus;
-import com.example.quiz.dto.QuizDTO;
 import com.example.quiz.service.QuizService;
 import com.example.quiz.service.VisitorService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import java.util.List;
+import java.util.Optional;
 
-@Slf4j
 @Controller
 @RequiredArgsConstructor
 public class QuizController {
@@ -41,11 +38,14 @@ public class QuizController {
     }
 
     @RequestMapping("/quizStart")
-    public String showQuizStart(@RequestParam("category_code") String category_code, Model model) {
-        List<QuizDTO> quizList = quizService.getQuizByCategory(category_code);
+    public String showQuizStart(@RequestParam(name = "category_code", defaultValue = "") String categoryCode, Model model) {
+        Optional<String> categoryName = quizService.findCategoryName(categoryCode);
+        // 분야 없이 열거나 없는 분야면 빈 문제 화면 대신 첫 화면에서 고르게 함
+        if (categoryName.isEmpty()) return "redirect:/";
 
-        model.addAttribute("quizList", quizList);
-        log.info("퀴즈리스트: " + quizList);
+        model.addAttribute("categoryCode", categoryCode);
+        model.addAttribute("categoryName", categoryName.get());
+        model.addAttribute("quizList", quizService.getQuizByCategory(categoryCode));
 
         return "quizStart";
     }

@@ -35,6 +35,9 @@ public class Quiz {
     @Column(nullable = false, name = "answer_index")
     private Integer answerIndex;  // 정답 인덱스
 
+    @Column(length = 300)
+    private String explanation;  // 답을 고른 뒤 보여 주는 해설. 없으면 화면에서 안 나옴
+
     @Column(nullable = false)
     private Integer difficulty;  // 난이도
 

@@ -1,27 +1,25 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>상식 테스트 문제 풀기 | Binary World</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${categoryName} + ' 퀴즈 10문제 | Binary World'">상식 퀴즈 10문제 | Binary World</title>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="description" content="문학, 과학, IT 등 다양한 분야의 상식 퀴즈를 풀며 당신의 지식을 테스트하세요.">
-    <meta name="keywords" content="상식 퀴즈, 문제 풀이, 온라인 테스트, 상식 게임, 지식 테스트">
+    <!--/* 분야마다 제목·설명·주소가 달라야 검색에 따로 나옴 */-->
+    <th:block th:with="pageUrl=${'https://quiz.binaryworld.kr/quizStart?category_code=' + categoryCode},
+                       pageTitle=${categoryName + ' 퀴즈 10문제'},
+                       pageDescription=${quizList[0].question() + ' ' + categoryName + ' 10문제를 무료로 풀어 보세요. 답을 고르면 정답과 해설이 바로 나옵니다.'}">
+        <meta name="description" th:content="${pageDescription}">
+        <link rel="canonical" th:href="${pageUrl}">
+        <meta property="og:type" content="website">
+        <meta property="og:url" th:content="${pageUrl}">
+        <meta property="og:title" th:content="${pageTitle}">
+        <meta property="og:description" th:content="${pageDescription}">
+        <meta property="og:image" content="https://quiz.binaryworld.kr/img/radish.png">
+        <meta name="twitter:card" content="summary">
+    </th:block>
     <meta name="robots" content="index, follow">
     <meta name="author" content="Binary World">
-
-    <!-- Open Graph -->
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://quiz.binaryworld.kr/quizStart">
-    <meta property="og:title" content="상식 테스트 문제 풀기 | Binary World">
-    <meta property="og:description" content="분야별 상식 문제를 풀고 당신의 지식 수준을 확인해보세요!">
-    <meta property="og:image" content="https://quiz.binaryworld.kr/img/radish.png">
-
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="상식 테스트 문제 풀기 | Binary World">
-    <meta name="twitter:description" content="다양한 상식 문제를 풀며 재미있게 지식을 테스트해보세요.">
-    <meta name="twitter:image" content="https://quiz.binaryworld.kr/img/radish.png">
 
     <link rel="icon" href="/img/favicon/favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" sizes="180x180" href="/img/favicon/apple-icon-180x180.png">
@@ -47,18 +45,18 @@
         <span class="bw-toy bw-toy-ball" style="--x:76%;--y:86%;--s:22px;--d:5s;--delay:-2s"></span>
     </div>
     <p class="bw-svc-eyebrow">Quiz</p>
-    <h1>상식 테스트 <span class="bw-svc-em">문제 풀기</span></h1>
-    <p>집중해서 풀고, 바로 다음으로 넘어가세요</p>
+    <h1><span class="bw-svc-em" th:text="${categoryName}">상식</span> 퀴즈</h1>
+    <p>답을 누르면 맞았는지와 해설이 바로 나옵니다</p>
 </div>
 
 <div class="container-quiz">
     <div class="progress-bar">
         <div id="progress" class="progress" style="width: 0%;"></div>
     </div>
-    <h3 id="question-title"></h3>
+    <h2 id="question-title" th:text="${quizList[0].question()}"></h2>
     <div id="quiz-options" class="quiz-options"></div>
-    <div id="answer-message" class="answer-message"></div>
-    <button id="next-btn" class="button-quiz" onclick="nextQuestion()" disabled>다음</button>
+    <div id="answer-message" class="answer-message" role="status"></div>
+    <button id="next-btn" class="button-quiz" type="button" onclick="nextQuestion()" disabled>답을 골라 주세요</button>
 </div>
 
 <footer id="global-footer" aria-label="Binary World 푸터"></footer>
@@ -76,23 +74,11 @@
             });
         }
 
-
-        // URL에서 점수 가져오기
-        var urlParams = new URLSearchParams(window.location.search);
-        var score = urlParams.get('score');
-
-        // 총 문제 수 및 결과 메시지 설정
-        var totalQuestions = 10;
-        var resultMessage = `총 ${totalQuestions}문제 중 ${score}문제를 맞추셨습니다!`;
-        // 예전 결과 문구 자리 (없으면 건너뜀)
-        var resultEl = document.getElementById("result-message");
-        if (resultEl) resultEl.textContent = resultMessage;
     });
 
     var currentQuestion = 0;
     var score = 0;
-    var selectedAnswer = null;
-    var isAnswerChecked = false; // 정답 확인 여부 추가
+    var wrongList = []; // 결과 화면에서 다시 보여 줄 틀린 문제
 
     var quizData = /*[[${quizList}]]*/ [];
 
@@ -101,59 +87,83 @@
 
         document.getElementById("question-title").textContent = quizData[currentQuestion].question;
 
-        var optionsHtml = '';
+        var optionBox = document.getElementById("quiz-options");
+        optionBox.innerHTML = '';
         quizData[currentQuestion].options.forEach(function(option, index) {
-            optionsHtml += `<div class="quiz-option" onclick="selectOption(${index})">${option}</div>`;
+            var button = document.createElement("button");
+            button.type = "button";
+            button.className = "quiz-option";
+            button.textContent = option;
+            button.addEventListener("click", function() { checkAnswer(index); });
+            optionBox.appendChild(button);
         });
-        document.getElementById("quiz-options").innerHTML = optionsHtml;
-        document.getElementById("next-btn").disabled = true; // 다음 버튼 비활성화
-        selectedAnswer = null; // 새로운 질문이 로드될 때 선택한 답을 초기화
-        isAnswerChecked = false; // 정답 확인 여부 초기화
-        document.getElementById("answer-message").style.display = "none"; // 정답 메시지 숨김
+
+        var nextBtn = document.getElementById("next-btn");
+        nextBtn.disabled = true;
+        nextBtn.textContent = "답을 골라 주세요";
+        document.getElementById("answer-message").style.display = "none";
     }
 
-    function selectOption(selectedIndex) {
-        selectedAnswer = selectedIndex; // 선택한 옵션을 기록
+    function checkAnswer(selectedIndex) {
+        var quiz = quizData[currentQuestion];
+        var answer = quiz.answerIndex - 1;
+        var isCorrect = selectedIndex === answer;
 
-        var options = document.getElementsByClassName('quiz-option');
-        for (var i = 0; i < options.length; i++) {
-            options[i].classList.remove('selected');
+        var options = document.getElementsByClassName("quiz-option");
+        for (var i = 0; i < options.length; i++) options[i].disabled = true;
+        options[answer].classList.add("correct");
+
+        if (isCorrect) {
+            score++;
+        } else {
+            options[selectedIndex].classList.add("incorrect");
+            wrongList.push({
+                question: quiz.question,
+                mine: quiz.options[selectedIndex],
+                answer: quiz.options[answer],
+                explanation: quiz.explanation
+            });
         }
-        options[selectedIndex].classList.add('selected');
+        showAnswer(isCorrect, quiz.options[answer], quiz.explanation);
+        updateProgressBar();
 
-        document.getElementById("next-btn").disabled = false; // 다음 버튼 활성화
+        var nextBtn = document.getElementById("next-btn");
+        nextBtn.textContent = currentQuestion + 1 < quizData.length ? "다음 문제" : "결과 보기";
+        nextBtn.disabled = false;
+        nextBtn.focus({ preventScroll: true });
+        nextBtn.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+
+    function showAnswer(isCorrect, answerText, explanation) {
+        var box = document.getElementById("answer-message");
+        box.className = "answer-message " + (isCorrect ? "correct" : "incorrect");
+        box.innerHTML = '';
+
+        var title = document.createElement("strong");
+        title.textContent = isCorrect ? "맞았어요" : "틀렸어요. 정답은 " + answerText;
+        box.appendChild(title);
+        if (explanation) {
+            var text = document.createElement("p");
+            text.textContent = explanation;
+            box.appendChild(text);
+        }
+        box.style.display = "block";
     }
 
     function nextQuestion() {
-        var answerMessage = document.getElementById("answer-message");
-
-        if (!isAnswerChecked) { // 정답 확인 단계
-            if (selectedAnswer === quizData[currentQuestion].answerIndex - 1) {
-                score++;
-                answerMessage.textContent = "정답입니다!";
-                answerMessage.className = "answer-message correct";
-            } else {
-                answerMessage.textContent = "틀렸습니다. 정답은 '" + quizData[currentQuestion].options[quizData[currentQuestion].answerIndex - 1] + "' 입니다.";
-                answerMessage.className = "answer-message incorrect";
-            }
-            answerMessage.style.display = "block"; // 메시지 표시
-            isAnswerChecked = true; // 정답 확인 완료로 설정
-            document.getElementById("next-btn").textContent = "다음 문제로";
-        } else { // 다음 문제로 이동 단계
-            currentQuestion++;
-            if (currentQuestion < quizData.length) {
-                updateProgressBar();
-                loadQuestion();
-                document.getElementById("next-btn").textContent = "다음"; // 버튼 텍스트 초기화
-            } else {
-                window.location.href = '/quizResult?score=' + score;
-            }
+        currentQuestion++;
+        if (currentQuestion < quizData.length) {
+            loadQuestion();
+            document.querySelector(".container-quiz").scrollIntoView({ block: "nearest" });
+            return;
         }
+        // 저장이 막힌 브라우저에서는 틀린 문제 목록만 안 나오고 점수는 그대로 나옴
+        try { sessionStorage.setItem("quizWrongList", JSON.stringify(wrongList)); } catch (e) { }
+        window.location.href = '/quizResult?score=' + score;
     }
 
     function updateProgressBar() {
-        var progressPercentage = (currentQuestion / quizData.length) * 100;
-        document.getElementById("progress").style.width = progressPercentage + "%";
+        document.getElementById("progress").style.width = ((currentQuestion + 1) / quizData.length * 100) + "%";
     }
 
     // 첫 번째 질문 로드

@@ -13,10 +13,10 @@
   box-shadow: var(--bw-shadow);
 }
 
-.container-quiz > p:first-child {
+.container-quiz > h2:first-child {
   margin: 0 0 1.2rem;
-  color: var(--bw-muted);
-  font-weight: 600;
+  font-size: 1.2rem;
+  font-weight: 800;
   text-align: center;
 }
 
@@ -43,14 +43,10 @@
   font-size: 0.96rem;
   font-weight: 700;
   text-align: center;
+  color: inherit;
+  text-decoration: none;
   cursor: pointer;
   transition: transform 0.2s var(--bw-ease), border-color 0.2s var(--bw-ease), background-color 0.2s var(--bw-ease), box-shadow 0.2s var(--bw-ease);
-}
-
-.category-card input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
 }
 
 .category-card i {
@@ -71,15 +67,7 @@
   transform: scale(1.15) rotate(-6deg);
 }
 
-.category-card.selected,
-.category-card:has(input:checked) {
-  border-color: var(--bw-accent);
-  background: var(--bw-accent-soft);
-  color: var(--bw-accent);
-  box-shadow: 0 0 0 3px var(--bw-accent-soft);
-}
-
-.category-card:has(input:focus-visible) {
+.category-card:focus-visible {
   outline: 2px solid var(--bw-accent);
   outline-offset: 2px;
 }
@@ -110,7 +98,7 @@
 
 .button-quiz:disabled {
   background: var(--bw-bg-2);
-  color: var(--bw-faint);
+  color: var(--bw-muted);
   box-shadow: none;
 }
 
@@ -153,7 +141,10 @@
   border: 1.5px solid var(--bw-border-strong);
   border-radius: 16px;
   background: var(--bw-surface-strong);
+  color: inherit;
+  font: inherit;
   font-weight: 700;
+  text-align: left;
   cursor: pointer;
   counter-increment: quiz-option;
   transition: border-color 0.2s var(--bw-ease), background-color 0.2s var(--bw-ease), transform 0.2s var(--bw-ease);
@@ -178,19 +169,46 @@
   font-weight: 800;
 }
 
-.quiz-option:hover {
+.quiz-option:hover:not(:disabled) {
   border-color: var(--bw-accent);
   transform: translateY(-1px);
 }
 
-.quiz-option.selected {
-  border-color: var(--bw-accent);
-  background: var(--bw-accent-soft);
+.quiz-option:focus-visible {
+  outline: 3px solid var(--bw-accent);
+  outline-offset: 2px;
 }
 
-.quiz-option.selected::before {
-  background: var(--bw-accent);
-  color: var(--bw-on-accent);
+.quiz-option:disabled {
+  cursor: default;
+}
+
+/* 공용 CSS 가 못 누르는 버튼을 흐리게 만들어서 정답과 내 답만 또렷하게 되돌림 */
+.quiz-options .quiz-option.correct:disabled,
+.quiz-options .quiz-option.incorrect:disabled {
+  opacity: 1;
+}
+
+.quiz-option.correct {
+  border-color: var(--bw-good);
+  background: color-mix(in srgb, var(--bw-good) 12%, transparent);
+}
+
+.quiz-option.incorrect {
+  border-color: var(--bw-bad);
+  background: color-mix(in srgb, var(--bw-bad) 10%, transparent);
+}
+
+.quiz-option.correct::after {
+  content: "정답";
+  margin-left: auto;
+  color: var(--bw-good);
+}
+
+.quiz-option.incorrect::after {
+  content: "내 답";
+  margin-left: auto;
+  color: var(--bw-bad);
 }
 
 .answer-message {
@@ -198,8 +216,6 @@
   margin-bottom: 1rem;
   padding: 0.85rem 1rem;
   border-radius: 14px;
-  font-weight: 700;
-  text-align: center;
   animation: bw-quiz-pop 0.35s var(--bw-ease);
 }
 
@@ -209,12 +225,29 @@
 
 .answer-message.correct {
   background: color-mix(in srgb, var(--bw-good) 14%, transparent);
-  color: var(--bw-good);
 }
 
 .answer-message.incorrect {
   background: color-mix(in srgb, var(--bw-bad) 12%, transparent);
+}
+
+.answer-message strong {
+  font-size: 1.08rem;
+  font-weight: 800;
+}
+
+.answer-message.correct strong {
+  color: var(--bw-good);
+}
+
+.answer-message.incorrect strong {
   color: var(--bw-bad);
+}
+
+.answer-message p {
+  margin: 0.35rem 0 0;
+  line-height: 1.6;
+  word-break: keep-all;
 }
 
 /* ===== 결과 ===== */
@@ -277,6 +310,46 @@
   max-width: 30rem;
   margin: 0 auto 1.6rem;
   color: var(--bw-muted);
+}
+
+/* 틀린 문제 다시 보기 */
+.bw-quiz-wrong {
+  margin-top: 2rem;
+  text-align: left;
+}
+
+.bw-quiz-wrong h2 {
+  margin: 0 0 0.6rem;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.bw-quiz-wrong ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bw-quiz-wrong li {
+  display: grid;
+  gap: 0.25rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--bw-border);
+  word-break: keep-all;
+}
+
+.bw-quiz-wrong li span {
+  color: var(--bw-muted);
+}
+
+.bw-quiz-wrong li b {
+  color: var(--bw-good);
+}
+
+.bw-quiz-wrong li p {
+  max-width: none;
+  margin: 0;
+  line-height: 1.6;
 }
 
 @media (max-width: 640px) {

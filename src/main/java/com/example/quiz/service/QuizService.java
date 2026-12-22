@@ -5,42 +5,33 @@ import com.example.quiz.entity.Quiz;
 import com.example.quiz.entity.QuizOptions;
 import com.example.quiz.repository.QuizRepository;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Optional;
 
 @Service
-@Slf4j
 @RequiredArgsConstructor
 public class QuizService {
 
     private final QuizRepository quizRepository;
 
     public List<QuizDTO> getQuizByCategory(String categoryCode) {
-        // 선택한 카테고리와 난이도에 맞는 퀴즈 리스트를 반환
-        List<Quiz> quizzes = quizRepository.findByCategoryCode(categoryCode);
+        return quizRepository.findByCategoryCode(categoryCode).stream()
+                .map(this::toDto)
+                .toList();
+    }
 
-        log.info("가나: " + categoryCode);
+    /** 화면 제목에 쓸 분야 이름. 없는 분야면 비어 있음 */
+    public Optional<String> findCategoryName(String categoryCode) {
+        return quizRepository.findFirstByCategoryCode(categoryCode).map(Quiz::getCategoryName);
+    }
 
-        quizzes.forEach(quiz -> {
-            log.info("Quiz: " + quiz);
-            quiz.getQuizOptions().forEach(option -> log.info("Option: " + option));
-        });
-        log.info("Retrieved quizzes size: " + quizzes.size());
-
-
-        return quizzes.stream()
-                .map(quiz -> {
-                    List<String> options = quiz.getQuizOptions()
-                            .stream()
-                            .map(QuizOptions::getQuizOption)
-                            .collect(Collectors.toList());
-
-                    return new QuizDTO(quiz.getQuestion(), options, quiz.getAnswerIndex());
-                })
-                .collect(Collectors.toList());
+    private QuizDTO toDto(Quiz quiz) {
+        List<String> options = quiz.getQuizOptions().stream()
+                .map(QuizOptions::getQuizOption)
+                .toList();
+        return new QuizDTO(quiz.getQuestion(), options, quiz.getAnswerIndex(), quiz.getExplanation());
     }
 
     public String getGrade(int score) {
