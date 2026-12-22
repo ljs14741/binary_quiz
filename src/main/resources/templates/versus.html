@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>둘 중 뭐가 더? 무게·높이·연도 비교 상식 퀴즈 | Binary World</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="사람 뇌와 농구공, 뭐가 더 무거울까요? 무게, 높이, 열량, 속도, 인구, 연도를 비교해 하나를 고르는 무료 상식 퀴즈입니다. 세 번 틀리면 끝납니다.">
+    <meta name="robots" content="index, follow">
+    <meta name="author" content="Binary World">
+    <link rel="canonical" href="https://quiz.binaryworld.kr/versus">
+
+    <!--/* 친구가 보낸 주소면 카톡에 그 문제가 제목으로 뜸. og:url 도 그 주소여야 카톡이 일반 주소의 제목으로 바꾸지 않음 */-->
+    <th:block th:with="shareTitle=${shared != null ? shared.title() : '둘 중 뭐가 더?'},
+                       shareDescription=${shared != null ? '친구가 틀린 문제입니다. 답을 골라 보세요' : '둘 중 하나를 고르는 상식 퀴즈. 세 번 틀리면 끝납니다'},
+                       shareUrl=${'https://quiz.binaryworld.kr/versus' + (shared != null ? '?a=' + shared.firstId() + '&b=' + shared.secondId() : '')}">
+        <meta property="og:type" content="website">
+        <meta property="og:url" th:content="${shareUrl}">
+        <meta property="og:title" th:content="${shareTitle}">
+        <meta property="og:description" th:content="${shareDescription}">
+        <meta property="og:image" content="https://quiz.binaryworld.kr/img/versus-share.png">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" th:content="${shareTitle}">
+        <meta name="twitter:description" th:content="${shareDescription}">
+        <meta name="twitter:image" content="https://quiz.binaryworld.kr/img/versus-share.png">
+    </th:block>
+
+    <link rel="icon" href="/img/favicon/favicon.ico" type="image/x-icon">
+    <link rel="apple-touch-icon" sizes="180x180" href="/img/favicon/apple-icon-180x180.png">
+    <meta name="theme-color" content="#ffffff">
+
+    <th:block th:replace="~{fragments/head :: commonCss}"/>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap">
+    <th:block th:replace="~{fragments/head :: serviceCss}"/>
+    <link rel="stylesheet" th:href="@{/css/versus.css(v=1)}">
+
+    <script th:if="${!#strings.isEmpty(kakaoJsKey)}" src="https://developers.kakao.com/sdk/js/kakao.min.js" defer></script>
+
+    <th:block th:replace="~{fragments/head :: adsense}"/>
+
+    <th:block th:replace="~{fragments/head :: ga}"/>
+</head>
+<body class="bw-svc-page versus-page">
+
+<header id="global-header" aria-label="Binary World 공통 메뉴"></header>
+
+<!--/* google-side-rail-overlap=false: 양옆 자동광고 세로 띠가 놀이 화면을 덮지 못하게 하는 애드센스 공식 표시 */-->
+<main class="versus-stage" id="versus-stage" google-side-rail-overlap="false">
+    <div class="versus-bar">
+        <div class="versus-life" id="versus-life" role="img" aria-label="남은 기회 3번"></div>
+        <span id="versus-score">0개 맞힘</span>
+        <button class="versus-mute" id="versus-mute" type="button" aria-pressed="false">소리 끄기</button>
+    </div>
+    <p class="versus-question" id="versus-question" aria-live="polite"></p>
+    <div class="versus-duel" id="versus-duel">
+        <th:block th:each="side : ${ {'a', 'b'} }">
+            <button th:class="'versus-side ' + ${side}" type="button">
+                <span class="versus-name"></span>
+                <span class="versus-hint"></span>
+                <span class="versus-track"><i class="versus-fill"></i><i class="versus-pic" aria-hidden="true"></i></span>
+                <span class="versus-number"></span>
+                <span class="versus-explanation"></span>
+                <span class="versus-stamp"></span>
+            </button>
+        </th:block>
+    </div>
+    <button class="versus-next" id="versus-next" type="button" disabled></button>
+</main>
+
+<section class="versus-result" id="versus-result" hidden>
+    <p class="versus-total"><span id="versus-total"></span><small>개 맞힘</small></p>
+    <button class="versus-next" id="versus-restart" type="button">한 판 더</button>
+
+    <div class="versus-send">
+        <h2>친구에게 보낼 문제</h2>
+        <div class="versus-pair"><span id="versus-send-a"></span><span id="versus-send-b"></span></div>
+        <p id="versus-send-question"></p>
+        <button class="versus-kakao" id="versus-share" type="button">친구에게 보내기</button>
+        <button class="versus-copy" id="versus-copy" type="button">링크 복사</button>
+        <p class="versus-toast" id="versus-toast" role="status"></p>
+    </div>
+
+    <h2>내가 틀린 문제</h2>
+    <ul class="versus-missed" id="versus-missed"></ul>
+</section>
+
+<section class="versus-guide">
+    <h1>둘 중 뭐가 더?</h1>
+    <p>무게, 높이, 열량, 속도, 사람 수, 연도를 비교하는 상식 퀴즈입니다.</p>
+    <h2>하는 법</h2>
+    <ol>
+        <li>답이라고 생각하는 쪽을 누릅니다.</li>
+        <li>숫자가 올라가면서 정답이 나옵니다.</li>
+        <li>풀수록 둘의 차이가 작아져 어려워집니다.</li>
+        <li>세 번 틀리면 끝나고, 틀린 문제를 모아 보여 줍니다. 점수는 저장되지 않습니다.</li>
+    </ol>
+    <h2>숫자 기준</h2>
+    <p>동물처럼 하나마다 다른 것은 평균이나 널리 쓰는 값입니다.</p>
+    <a class="versus-more" href="/">분야별 상식 테스트 풀기</a>
+</section>
+
+<footer id="global-footer" aria-label="Binary World 푸터"></footer>
+
+<script th:inline="javascript">
+    var VERSUS_DATA = {
+        items: /*[[${items}]]*/ [],
+        questions: /*[[${questions}]]*/ {},
+        shared: /*[[${shared}]]*/ null,
+        kakaoJsKey: /*[[${kakaoJsKey}]]*/ ''
+    };
+</script>
+<script th:src="@{/js/versus-share.js(v=1)}"></script>
+<script th:src="@{/js/versus-sound.js(v=1)}"></script>
+<script th:src="@{/js/versus.js(v=1)}"></script>
+<script th:src="${bwCommon} + '/common/service.js'" src="https://binaryworld.kr/common/service.js" defer></script>
+<script src="https://binaryworld.kr/common/header.js" defer></script>
+<script src="https://binaryworld.kr/common/footer.js" defer></script>
+</body>
+</html>

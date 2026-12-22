@@ -1,0 +1,50 @@
+/* 상식 테스트 첫 화면의 "둘 중 뭐가 더?" 카드. 놀이 화면과 같은 노랑·파랑 두 칸 */
+.versus-card {
+  display: block;
+  width: min(880px, 100% - 2.5rem);
+  margin: 0.6rem auto 1.2rem;
+  overflow: hidden;
+  border: 1px solid var(--bw-border);
+  border-radius: calc(var(--bw-radius) + 4px);
+  background: var(--bw-surface-strong);
+  box-shadow: var(--bw-shadow);
+  text-decoration: none;
+  transition: transform 0.25s var(--bw-ease), box-shadow 0.25s var(--bw-ease);
+}
+
+.versus-card:hover {
+  box-shadow: var(--bw-shadow-hover);
+  transform: translateY(-2px);
+}
+
+.versus-card-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.versus-card-pair span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1.1rem 0.5rem;
+  font-size: clamp(1.15rem, 5vw, 1.6rem);
+  font-weight: 800;
+}
+
+.versus-card-pair span:first-child { background: #ffcb3d; color: #1b1a17; }
+.versus-card-pair span:last-child { background: #2f55e8; color: #ffffff; }
+.versus-card-pair i { font-size: 1.5em; font-style: normal; line-height: 1; }
+
+.versus-card-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem 1rem;
+  padding: 1rem 1.2rem;
+}
+
+.versus-card-text strong { display: block; font-size: 1.2rem; line-height: 1.4; }
+.versus-card-text small { color: var(--bw-muted); font-size: 0.95rem; }
+.versus-card-go { padding: 0.6rem 1.3rem; border-radius: 999px; background: var(--bw-text); color: var(--bw-bg); font-weight: 700; }

@@ -35,3 +35,7 @@ spring:
 file:
 #  upload-dir: C:/workspace/uploads/
   upload-dir: /home/uploads/
+
+# 카카오톡 공유용 JavaScript 키. 비어 있으면 휴대폰 공유 창이나 링크 복사로 보냄
+kakao:
+  js-key: ${KAKAO_JS_KEY:}

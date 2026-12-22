@@ -1,0 +1,440 @@
+/*
+  "둘 중 뭐가 더?" 화면. 노랑·파랑 두 칸은 밝은·어두운 테마에서 같은 색을 씀
+  바탕·글자색은 main-light.css / main-dark.css 의 변수
+*/
+
+.versus-page {
+  --versus-a: #ffcb3d;
+  --versus-a-fill: #f2a200;
+  --versus-a-ink: #1b1a17;
+  --versus-b: #2f55e8;
+  --versus-b-fill: #1b37b4;
+  --versus-b-ink: #ffffff;
+  --versus-paper: #fffdf6;
+  --versus-title: "Black Han Sans", var(--bw-font);
+
+  display: flex;
+  flex-direction: column;
+}
+
+.versus-page [hidden] {
+  display: none;
+}
+
+/* 자동광고가 body 맨 앞에 끼어도 헤더·놀이 화면이 항상 먼저 오게 함 */
+.versus-page > #global-header {
+  order: -2;
+  min-height: 0;
+}
+
+.versus-stage,
+.versus-result {
+  order: -1;
+}
+
+.versus-page h1,
+.versus-page h2 {
+  margin: 0;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+/* ===== 놀이 화면: 헤더를 뺀 첫 화면에 딱 맞음 ===== */
+.versus-stage {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1120px;
+  height: calc(100vh - var(--bw-header-height, 64px));
+  height: calc(100svh - var(--bw-header-height, 64px));
+  min-height: 480px;
+  max-height: 860px;
+  margin: 0 auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.versus-stage button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.versus-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 16px 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.versus-life {
+  display: flex;
+  gap: 5px;
+}
+
+.versus-life svg {
+  width: 22px;
+  height: 22px;
+  fill: var(--bw-bad);
+  transition: transform 0.3s;
+}
+
+.versus-life svg.off {
+  fill: var(--bw-border-strong);
+  transform: scale(0.8);
+}
+
+.versus-mute {
+  min-height: 36px;
+  padding: 4px 9px;
+  border: 2px solid currentColor;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.versus-question {
+  margin: 0;
+  padding: 6px 16px 10px;
+  font-family: var(--versus-title);
+  font-size: clamp(28px, min(8.4vw, 5.6svh), 52px);
+  line-height: 1.15;
+  text-align: center;
+}
+
+/* ===== 두 칸 ===== */
+.versus-duel {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr 1fr;
+  min-height: 0;
+}
+
+.versus-side {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  min-height: 0;
+  padding: clamp(10px, 2.6svh, 22px) 10px clamp(6px, 1.6svh, 14px);
+  overflow: hidden;
+  border: 0;
+  color: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.versus-side.a { background: var(--versus-a); color: var(--versus-a-ink); }
+.versus-side.b { background: var(--versus-b); color: var(--versus-b-ink); }
+.versus-side.a.lose { background: #d8c89b; }
+.versus-side.b.lose { background: #5b6ba6; }
+
+.versus-name {
+  font-family: var(--versus-title);
+  font-size: clamp(23px, min(7vw, 4.6svh), 50px);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.versus-hint {
+  min-height: 2.9em;
+  font-size: clamp(14px, 3.6vw, 18px);
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.versus-track {
+  position: relative;
+  flex: 1;
+  width: min(62%, 250px);
+  min-height: 0;
+  border-bottom: 5px solid currentColor;
+}
+
+.versus-fill {
+  position: absolute;
+  inset: auto 0 0;
+  height: 0;
+}
+
+.versus-side.a .versus-fill { background: var(--versus-a-fill); }
+.versus-side.b .versus-fill { background: var(--versus-b-fill); }
+.versus-side.a.lose .versus-fill { background: #bfa763; }
+.versus-side.b.lose .versus-fill { background: #414f86; }
+
+.versus-pic {
+  position: absolute;
+  right: -20%;
+  bottom: 0;
+  left: -20%;
+  font: normal clamp(44px, min(19vw, 11.5svh), 124px) / 1 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  transform-origin: 50% 62%;
+  transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.versus-side.lose .versus-pic { transform: rotate(82deg); }
+
+.versus-number {
+  min-height: 1.1em;
+  font-family: var(--versus-title);
+  font-size: clamp(28px, min(8.6vw, 5.8svh), 66px);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.versus-number.long {
+  min-height: 1.5em;
+  font-size: clamp(21px, min(6.3vw, 4.3svh), 50px);
+}
+
+/* 해설 자리를 미리 비워 둬 정답이 나올 때 화면이 밀리지 않게 함 */
+.versus-explanation {
+  max-width: 22em;
+  height: 5.7em;
+  font-size: clamp(14px, 3.7vw, 18px);
+  line-height: 1.42;
+  visibility: hidden;
+}
+
+.versus-duel.done .versus-explanation { visibility: visible; }
+.versus-duel.done .versus-hint { visibility: hidden; }
+
+.versus-stamp {
+  position: absolute;
+  left: 50%;
+  padding: 0.26em 0.4em 0.2em;
+  border: 4px solid currentColor;
+  border-radius: 7px;
+  background: var(--versus-paper);
+  color: #0b7d4c;
+  font-family: var(--versus-title);
+  font-size: clamp(23px, 6.2vw, 42px);
+  line-height: 1;
+  white-space: nowrap;
+  transform: translate(-50%, -50%) rotate(-8deg) scale(0);
+  transition: transform 0.18s cubic-bezier(0.2, 1.8, 0.4, 1);
+}
+
+.versus-stamp.no { color: #d9332b; }
+.versus-stamp.on { transform: translate(-50%, -50%) rotate(-8deg) scale(1); }
+
+/* 내가 고른 칸 */
+.versus-side.mine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 7px var(--versus-paper);
+  pointer-events: none;
+}
+
+.versus-duel.lock .versus-side { cursor: default; }
+
+.versus-page .versus-side:focus-visible {
+  outline: 4px solid var(--versus-a-ink);
+  outline-offset: -8px;
+}
+
+@media (hover: hover) {
+  .versus-duel:not(.lock) .versus-side:hover .versus-name {
+    text-decoration: underline;
+    text-decoration-thickness: 4px;
+    text-underline-offset: 6px;
+  }
+}
+
+.versus-page .versus-next {
+  flex: none;
+  width: calc(100% - 32px);
+  height: 54px;
+  margin: 10px 16px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--bw-text);
+  color: var(--bw-bg);
+  font-family: var(--versus-title);
+  font-size: 23px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.versus-page .versus-stage .versus-next:disabled {
+  background: none;
+  color: var(--bw-text);
+  font-family: var(--bw-font);
+  font-size: 16px;
+  font-weight: 700;
+  opacity: 1;
+  cursor: default;
+}
+
+/* ===== 결과 ===== */
+.versus-result,
+.versus-guide {
+  width: min(560px, 100% - 32px);
+  margin: 0 auto;
+}
+
+.versus-result {
+  padding: 22px 0 8px;
+}
+
+.versus-result h2,
+.versus-guide h2 {
+  font-size: 1.2rem;
+}
+
+.versus-total {
+  margin: 0;
+  font-family: var(--versus-title);
+  font-size: clamp(56px, 17vw, 92px);
+  line-height: 1;
+}
+
+.versus-total small {
+  margin-left: 0.15em;
+  font-size: 0.42em;
+}
+
+.versus-page .versus-result > .versus-next {
+  width: 100%;
+  margin: 16px 0 22px;
+}
+
+.versus-send {
+  margin-bottom: 26px;
+  padding: 16px;
+  border: 1px solid var(--bw-border-strong);
+  border-radius: 10px;
+  background: var(--bw-surface-strong);
+}
+
+.versus-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 10px;
+  overflow: hidden;
+  border-radius: 8px;
+  font-family: var(--versus-title);
+  font-size: 21px;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.versus-pair span {
+  display: grid;
+  place-items: center;
+  min-height: 84px;
+  padding: 10px 8px;
+}
+
+.versus-pair span:first-child { background: var(--versus-a); color: var(--versus-a-ink); }
+.versus-pair span:last-child { background: var(--versus-b); color: var(--versus-b-ink); }
+
+#versus-send-question {
+  margin: 10px 0 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.versus-kakao,
+.versus-copy {
+  width: 100%;
+  min-height: 50px;
+  border: 0;
+  border-radius: 6px;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.versus-kakao { background: #fee500; color: #191919; }
+.versus-copy { min-height: 44px; margin-top: 6px; background: none; color: inherit; font-size: 15px; text-decoration: underline; }
+
+.versus-toast {
+  min-height: 1.65em;
+  margin: 0;
+  font-size: 14px;
+  text-align: center;
+}
+
+.versus-missed {
+  margin: 8px 0 0;
+  padding: 0;
+  border-top: 2px solid var(--bw-text);
+  list-style: none;
+}
+
+.versus-missed li {
+  display: grid;
+  gap: 2px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--bw-border-strong);
+}
+
+.versus-missed b { font-size: 17px; }
+.versus-missed p { margin: 0; color: var(--bw-muted); }
+
+/* ===== 하는 법 ===== */
+.versus-guide { padding: 40px 0 64px; }
+.versus-guide h1 { font-size: 1.6rem; }
+.versus-guide h2 { margin-top: 24px; }
+.versus-guide p { margin: 6px 0 0; }
+.versus-guide ol { margin: 6px 0 0; padding-left: 1.3em; }
+.versus-more { display: inline-block; margin-top: 16px; padding: 8px 0; font-weight: 700; text-underline-offset: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .versus-stamp,
+  .versus-pic,
+  .versus-life svg { transition: none; }
+}
+
+/* 작은 폰: 해설 빈자리를 줄여 그림이 올라갈 자리를 남김 */
+@media (max-height: 600px) and (max-width: 600px) {
+  .versus-explanation { height: 4.4em; }
+}
+
+/* 눕힌 폰: 남은 높이가 300px 안팎이라 기회·질문·소리를 한 줄에 놓고 칸 안을 줄임 */
+@media (max-height: 480px) and (orientation: landscape) {
+  .versus-stage {
+    position: relative;
+    min-height: 260px;
+  }
+
+  .versus-bar { padding-top: 4px; }
+  #versus-score { margin-right: auto; }
+
+  .versus-question {
+    position: absolute;
+    top: 4px;
+    right: 0;
+    left: 0;
+    padding: 0;
+    font-size: 24px;
+    line-height: 36px;
+    pointer-events: none;
+  }
+
+  .versus-duel { margin-top: 4px; }
+  .versus-side { gap: 1px; padding: 6px 10px 4px; }
+  .versus-side.mine::after { box-shadow: inset 0 0 0 4px var(--versus-paper); }
+  .versus-name { font-size: 20px; }
+  .versus-hint { min-height: 1.4em; font-size: 14px; line-height: 1.4; }
+  .versus-pic { font-size: clamp(26px, 13svh - 14px, 48px); }
+  .versus-number,
+  .versus-number.long { min-height: 1.1em; font-size: 24px; }
+  .versus-stamp { margin-top: 5px; border-width: 2px; font-size: 14px; }
+  .versus-explanation { max-width: none; height: 2.9em; font-size: 14px; }
+
+  .versus-page .versus-stage .versus-next {
+    height: 40px;
+    margin: 4px 16px 6px;
+    font-size: 19px;
+  }
+}
