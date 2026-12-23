@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>상식 테스트 · 상식 퀴즈 17개 분야 무료 | Binary World</title>
+    <title>상식 퀴즈 사이트 · 17개 분야 무료 | Binary World</title>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -13,14 +13,14 @@
     <!-- Open Graph -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://quiz.binaryworld.kr">
-    <meta property="og:title" content="상식 테스트 | 나의 지식 수준은 몇 점일까?">
+    <meta property="og:title" content="상식 퀴즈 | 나의 지식 수준은 몇 점일까?">
     <meta property="og:description" content="문학, 영화, 역사, IT, 과학 등 다양한 분야의 상식을 테스트하고 친구들과 공유해보세요!">
     <meta property="og:image" content="https://quiz.binaryworld.kr/img/radish.png">
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="상식 테스트 | 나의 지식 수준은 몇 점일까?">
-    <meta name="twitter:description" content="재미있는 상식 테스트로 나의 지식 수준을 확인하고, 친구들과 비교해보세요!">
+    <meta name="twitter:title" content="상식 퀴즈 | 나의 지식 수준은 몇 점일까?">
+    <meta name="twitter:description" content="재미있는 상식 퀴즈로 나의 지식 수준을 확인하고, 친구들과 비교해보세요!">
     <meta name="twitter:image" content="https://quiz.binaryworld.kr/img/radish.png">
 
     <!-- ✅ 파비콘 (모든 디바이스용 포함) -->
@@ -67,7 +67,7 @@
         <span class="bw-toy bw-toy-ball" style="--x:76%;--y:86%;--s:22px;--d:5s;--delay:-2s"></span>
     </div>
     <p class="bw-svc-eyebrow">Quiz</p>
-    <h1><span class="bw-svc-em">상식</span> 테스트</h1>
+    <h1><span class="bw-svc-em">상식</span> 퀴즈</h1>
     <p>17개 분야, 10문제씩. 답을 고르면 해설이 바로 나옵니다</p>
     <div class="icon-container">
     <a id="btnTwitter" aria-label="X 에 공유" class="link-icon twitter" href="javascript:shareTwitter();"></a>
@@ -135,7 +135,7 @@
 });
 
     function shareTwitter() {
-        var sendText = "상식 테스트";
+        var sendText = "상식 퀴즈";
         var sendUrl = "https://quiz.binaryworld.kr";
         window.open("https://twitter.com/intent/tweet?text=" + sendText + "&url=" + sendUrl);
     }
@@ -157,7 +157,7 @@
             container: '#btnKakao',
             objectType: 'feed',
             content: {
-                title: '상식테스트',
+                title: '상식 퀴즈',
                 description: '친구들과 경쟁해보세요~',
                 imageUrl: 'https://quiz.binaryworld.kr/img/radish.png',
                 link: {
