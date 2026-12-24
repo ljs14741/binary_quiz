@@ -6,7 +6,8 @@ const VersusShare = (function () {
     'use strict';
 
     const PAGE_URL = 'https://quiz.binaryworld.kr/versus';
-    const IMAGE_URL = 'https://quiz.binaryworld.kr/img/versus-share.png';
+    // 카톡 카드는 정사각형이라 가로로 긴 그림을 주면 양옆이 잘림
+    const KAKAO_IMAGE = { imageUrl: 'https://quiz.binaryworld.kr/img/versus-kakao.png', imageWidth: 800, imageHeight: 800 };
     const KAKAO_KEY = VERSUS_DATA.kakaoJsKey;
     const toastBox = document.getElementById('versus-toast');
     let toastTimer = 0;
@@ -54,7 +55,7 @@ const VersusShare = (function () {
             if (!Kakao.isInitialized()) Kakao.init(KAKAO_KEY);
             Kakao.Share.sendDefault({
                 objectType: 'feed',
-                content: { title: buildTitle(pair), description: '나는 틀렸어. 너는?', imageUrl: IMAGE_URL, link },
+                content: { title: buildTitle(pair), description: '나는 틀렸어. 너는?', ...KAKAO_IMAGE, link },
                 buttons: [{ title: '답 고르기', link }]
             });
             return true;
